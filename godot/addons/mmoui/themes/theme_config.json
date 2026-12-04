@@ -1,0 +1,22 @@
+{
+  "version": "0.1.0",
+  "id": "obsidian-slate",
+  "recipe_id": "obsidian-slate",
+  "layout_id": "classic",
+  "input_profile": "desktop",
+  "style": "minimal",
+  "colors": {
+    "background": "#121a29",
+    "surface": "#222b3b",
+    "accent": "#a58bff",
+    "text": "#f2f3fc",
+    "border": "#6a608f",
+    "muted": "#8790a3"
+  },
+  "shape": {
+    "button_radius": 8,
+    "border_width": 1,
+    "panel_opacity": 0.88
+  },
+  "density": "comfortable"
+}
