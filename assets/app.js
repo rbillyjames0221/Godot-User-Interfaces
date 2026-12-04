@@ -43,7 +43,7 @@ const tokens=()=>{
 };
 const persist=()=>{try{localStorage.setItem("mmoui-state",JSON.stringify({themeId:state.themeId,layout:state.layout,device:state.device,overrides:state.overrides,positions:state.positions,favorites:[...state.favorites],customPresets:state.customPresets}))}catch{}};
 const rgb=(hex)=>{const h=hex.replace("#","");const v=h.length===3?h.split("").map(x=>x+x).join(""):h;return [0,2,4].map(i=>(parseInt(v.slice(i,i+2),16)/255).toFixed(4))};
-const godotColor=(hex)=>"Color("+rgb(hex).join(", ")+", 1)";
+const godotColor=(hex,alpha=1)=>"Color("+rgb(hex).join(", ")+", "+Number(alpha).toFixed(4)+")";
 const vars=(t=theme(),o={})=>{
  const accent=o.accent||t.accent,bg=o.background||t.background,surface=o.surface||t.surface,text=o.text||t.text,border=o.border||t.border;
  const radius=o.radius??t.radius,opacity=o.opacity??88,bw=o.borderWidth??1;
@@ -227,9 +227,9 @@ function downloadBlob(name,content,type="text/plain"){
 }
 function makeTRES(){
  const t=tokens(),c=t.colors,r=t.shape.button_radius,bw=t.shape.border_width;
- const box=(id,fill,border,rad,width)=>[
+ const box=(id,fill,border,rad,width,alpha=1)=>[
   '[sub_resource type="StyleBoxFlat" id="'+id+'"]',
-  'bg_color = '+godotColor(fill),
+  'bg_color = '+godotColor(fill,alpha),
   'border_width_left = '+width,
   'border_width_top = '+width,
   'border_width_right = '+width,
@@ -243,7 +243,7 @@ function makeTRES(){
  ].join("\n");
  return [
   '[gd_resource type="Theme" load_steps=6 format=3]','',
-  box("StyleBoxFlat_panel",c.surface,c.border,r,bw),
+  box("StyleBoxFlat_panel",c.surface,c.border,r,bw,t.shape.panel_opacity),
   box("StyleBoxFlat_normal",c.surface,c.border,r,bw),
   box("StyleBoxFlat_hover",blend(c.surface,c.accent,.2),c.accent,r,bw),
   box("StyleBoxFlat_pressed",blend(c.surface,c.accent,.4),c.accent,r,bw),
