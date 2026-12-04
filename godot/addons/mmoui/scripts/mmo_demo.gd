@@ -26,11 +26,13 @@ var _buttons_button: Button
 var _joystick: Button
 var _status: Label
 var _hint: Label
+var _theme_config: Dictionary = {}
 
 
 func _ready() -> void:
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	theme = ThemeFactory.load_theme("res://addons/mmoui/themes/theme_config.json")
+	_theme_config = ThemeFactory.load_config("res://addons/mmoui/themes/theme_config.json")
+	theme = ThemeFactory.from_tokens(_theme_config)
 	_build()
 	call_deferred("_reflow")
 	resized.connect(_reflow)
@@ -161,6 +163,37 @@ func _reflow() -> void:
 	_status.position = Vector2(width * 0.26, 38 if compact else 38)
 	_status.size = Vector2(width * 0.48, 35)
 	_hint.visible = not compact
+	_apply_exported_positions(view)
+
+
+func _apply_exported_positions(view: Vector2) -> void:
+	# Browser-arranged HUD positions are exported as normalized coordinates.
+	# Coordinates remain adaptable to game resolution; designers should
+	# review safe-area and device-specific bindings in their own project.
+	var profiles: Dictionary = _theme_config.get("hud_positions", {})
+	var key := String(_theme_config.get("layout_id", "classic")) + "@" + String(_theme_config.get("input_profile", "desktop"))
+	var mapping: Dictionary = profiles.get(key, {})
+	var targets: Dictionary = {
+		"player": _player,
+		"quests": _quests,
+		"minimap": _map,
+		"skills": _skills,
+		"chat": _chat,
+		"menu": _inventory_button
+	}
+	for id: String in mapping.keys():
+		if not targets.has(id):
+			continue
+		var node: Control = targets[id]
+		if node == null:
+			continue
+		var xy: Dictionary = mapping[id]
+		var x := clampf(float(xy.get("x", 0.0)), 0.0, 1.0) * view.x
+		var y := clampf(float(xy.get("y", 0.0)), 0.0, 1.0) * view.y
+		node.position = Vector2(
+			clampf(x, 0.0, maxf(0.0, view.x - node.size.x * node.scale.x)),
+			clampf(y, 0.0, maxf(0.0, view.y - node.size.y * node.scale.y))
+		)
 
 
 func _toggle_inventory() -> void:
