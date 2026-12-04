@@ -24,11 +24,14 @@ const sourcePaths={
  chat:"addons/mmoui/scripts/mmo_chat.gd",
  minimap:"addons/mmoui/scripts/mmo_minimap.gd",
  demo:"addons/mmoui/scripts/mmo_demo.gd",
+ buttons:"addons/mmoui/scripts/mmo_button_factory.gd",
+ buttonGallery:"addons/mmoui/scripts/mmo_button_gallery.gd",
+ buttonScene:"scenes/buttons.tscn",
  scene:"scenes/showcase.tscn",
  project:"project.godot"
 };
-const sourceLabels={theme:"Generated Theme (.tres)",json:"Theme tokens (.json)",script:"Theme factory (.gd)",hud:"Player HUD (.gd)",bar:"Action bar (.gd)",inventory:"Inventory (.gd)",slot:"Item slot (.gd)",quest:"Quest tracker (.gd)",chat:"Chat (.gd)",minimap:"Minimap (.gd)",demo:"Demo script (.gd)",scene:"Demo scene (.tscn)",project:"Godot project"};
-const exportPaths=["project.godot","scenes/showcase.tscn","addons/mmoui/scripts/mmo_theme_factory.gd","addons/mmoui/scripts/mmo_player_hud.gd","addons/mmoui/scripts/mmo_action_bar.gd","addons/mmoui/scripts/mmo_item_slot.gd","addons/mmoui/scripts/mmo_inventory.gd","addons/mmoui/scripts/mmo_quest_tracker.gd","addons/mmoui/scripts/mmo_chat.gd","addons/mmoui/scripts/mmo_minimap.gd","addons/mmoui/scripts/mmo_demo.gd"];
+const sourceLabels={theme:"Generated Theme (.tres)",json:"Theme tokens (.json)",script:"Theme factory (.gd)",hud:"Player HUD (.gd)",bar:"Action bar (.gd)",inventory:"Inventory (.gd)",slot:"Item slot (.gd)",quest:"Quest tracker (.gd)",chat:"Chat (.gd)",minimap:"Minimap (.gd)",demo:"Demo script (.gd)",buttons:"Button factory (.gd)",buttonGallery:"Button showcase (.gd)",buttonScene:"Button scene (.tscn)",scene:"Demo scene (.tscn)",project:"Godot project"};
+const exportPaths=["project.godot","scenes/showcase.tscn","addons/mmoui/scripts/mmo_theme_factory.gd","addons/mmoui/scripts/mmo_player_hud.gd","addons/mmoui/scripts/mmo_action_bar.gd","addons/mmoui/scripts/mmo_item_slot.gd","addons/mmoui/scripts/mmo_inventory.gd","addons/mmoui/scripts/mmo_quest_tracker.gd","addons/mmoui/scripts/mmo_chat.gd","addons/mmoui/scripts/mmo_minimap.gd","addons/mmoui/scripts/mmo_demo.gd","addons/mmoui/scripts/mmo_button_factory.gd","addons/mmoui/scripts/mmo_button_gallery.gd","scenes/buttons.tscn"];
 const theme=()=>THEMES.find(t=>t.id===state.themeId)||THEMES[0];
 const layout=()=>LAYOUTS.find(l=>l.id===state.layout)||LAYOUTS[0];
 const tokens=()=>{
@@ -116,7 +119,7 @@ function renderLayouts(){
 const colorField=(key,title)=>{const t=tokens();return '<div class="field-group"><label>'+title+'</label><div class="color-field"><input data-color="'+key+'" aria-label="'+title+'" type="color" value="'+esc(t.colors[key])+'"><span class="color-value" data-val="'+key+'">'+esc(t.colors[key].toUpperCase())+'</span></div></div>'};
 function studioInspector(){
  if(state.inspector==="buttons"){
-  return '<h3>Button playground</h3><p class="inspector-note">Try the state and visual treatments. Native Godot equivalents use Button theme variations and optional custom drawing.</p><div class="field-group"><label>Interaction state</label><div class="segmented">'+["normal","hover","pressed","disabled"].map(s=>'<button class="'+(state.buttonState===s?"active":"")+'" data-button-state="'+s+'">'+s+'</button>').join("")+'</div></div>'+
+  return '<h3>Button playground</h3><p class="inspector-note">Try the state and visual treatments. Download the original GDScript factory for 30 playable native Godot Button styles.</p><div class="field-group"><label>Interaction state</label><div class="segmented">'+["normal","hover","pressed","disabled"].map(s=>'<button class="'+(state.buttonState===s?"active":"")+'" data-button-state="'+s+'">'+s+'</button>').join("")+'</div></div>'+
   '<div class="buttons-gallery">'+["Primary","Outlined","Ghost","Glass","Neon","Pixel","Pill","Chamfer","Danger","Success"].map(c=>'<button class="sample-btn '+c.toLowerCase()+'" data-sample-button="'+c+'" '+(state.buttonState==="disabled"?"disabled":"")+'>'+c+'</button>').join("")+'</div><div class="studio-sep"></div><h3>30 design patterns</h3><div style="display:flex;flex-wrap:wrap;gap:5px">'+BUTTON_VARIANTS.map(v=>'<span class="pill ghost">'+esc(v)+'</span>').join("")+'</div>';
  }
  if(state.inspector==="export"){
@@ -170,7 +173,7 @@ function renderSource(){
  '<div class="source-actions" style="margin-bottom:20px"><button class="btn btn-soft" data-action="tres">'+icon("download")+' Download theme .tres</button><button class="btn btn-soft" data-action="json">'+icon("download")+' Download config JSON</button><button class="btn btn-outline" data-page="studio">'+icon("sliders")+' Edit design</button></div>'+
  '<div class="source-tabs">'+Object.entries(sourceLabels).map(([id,label])=>'<button data-source="'+id+'" class="'+(tab===id?"active":"")+'">'+esc(label)+'</button>').join("")+'</div>'+
  '<div class="source-meta">These are downloadable native Godot files, not CSS conversions. Source templates are served directly from this repository. The Theme resource is regenerated from your current editor tokens.</div>'+
- '<div class="code-card"><div class="code-top"><span id="sourceName">'+esc(sourceLabels[tab]||"Source")+'</span><button data-action="copy-source">'+icon("copy")+' Copy code</button></div><pre id="sourceText">Loading native source...</pre></div>'+
+ '<div class="code-card"><div class="code-top"><span id="sourceName">'+esc(sourceLabels[tab]||"Source")+'</span><div style="display:flex;gap:12px"><button data-action="download-source">'+icon("download")+' Download file</button><button data-action="copy-source">'+icon("copy")+' Copy code</button></div></div><pre id="sourceText">Loading native source...</pre></div>'+
  '<div class="feature-row" style="margin-top:17px"><div class="feature-card"><h3>Native controls</h3><p>Godot Buttons, Containers, ProgressBars, Panels, RichTextLabel and signals.</p></div><div class="feature-card"><h3>Inspectable</h3><p>No proprietary backend required. Bring your own gameplay and network data adapters.</p></div><div class="feature-card"><h3>Shareable</h3><p>Generated color tokens and native Theme resources travel together in the ZIP.</p></div></div>';
 }
 function render(){
@@ -321,6 +324,7 @@ function handleAction(action){
   case "save":state.customPresets.push({name:theme().name+" · "+new Date().toLocaleDateString(),tokens:tokens()});persist();toast("Preset saved in this browser ("+state.customPresets.length+" total)");break;
   case "toggle-inventory":state.inventory=!state.inventory;render();break;
   case "copy-source":readSource().then(copyText).catch(e=>toast(e.message));break;
+  case "download-source":readSource().then(code=>{const filename=state.sourceTab==="theme"?theme().id+".tres":state.sourceTab==="json"?theme().id+".json":sourcePaths[state.sourceTab].split("/").at(-1);downloadBlob(filename,code);toast("Native source downloaded")}).catch(e=>toast(e.message));break;
   case "copy-snippet":copyText('var player_hud = MMOPlayerHUD.new()\nadd_child(player_hud)\nplayer_hud.set_stats("Aether Knight", 65, 86, 72, 93)');break;
  }
 }
@@ -362,7 +366,7 @@ document.addEventListener("click",async ev=>{
  if(button.dataset.fav){const id=button.dataset.fav;if(state.favorites.has(id))state.favorites.delete(id);else state.favorites.add(id);persist();render();toast(state.favorites.has(id)?"Added to favorites":"Removed from favorites");return}
  if(button.dataset.family){state.family=button.dataset.family;render();return}
  if(button.dataset.layout){changeLayout(button.dataset.layout);return}
- if(button.dataset.component){const c=COMPONENTS.find(x=>x.id===button.dataset.component);if(c){toast(c.name+": "+c.status+" · "+c.native);if(c.status==="Starter implementation"){state.sourceTab=c.name.includes("Inventory")?"inventory":c.name.includes("Skill")?"bar":c.name.includes("Chat")?"chat":c.name.includes("Quest")?"quest":c.name.includes("Minimap")?"minimap":"hud";navigate("code")}}return}
+ if(button.dataset.component){const c=COMPONENTS.find(x=>x.id===button.dataset.component);if(c){toast(c.name+": "+c.status+" · "+c.native);if(c.status==="Starter implementation"){state.sourceTab=c.name.includes("Button")?"buttons":c.name.includes("Inventory")?"inventory":c.name.includes("Skill")?"bar":c.name.includes("Chat")?"chat":c.name.includes("Quest")?"quest":c.name.includes("Minimap")?"minimap":"hud";navigate("code")}}return}
  if(button.dataset.device){state.device=button.dataset.device;state.inventory=false;render();return}
  if(button.dataset.inspector){state.inspector=button.dataset.inspector;render();return}
  if(button.dataset.palette){state.overrides.accent=button.dataset.palette;render();return}
