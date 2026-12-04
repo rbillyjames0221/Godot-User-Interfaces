@@ -6,6 +6,7 @@ class_name MMOButtonGallery
 signal variant_activated(variant: String)
 
 const Factory = preload("res://addons/mmoui/scripts/mmo_button_factory.gd")
+const ThemeFactory = preload("res://addons/mmoui/scripts/mmo_theme_factory.gd")
 
 var _status: Label
 var _gallery: GridContainer
@@ -32,8 +33,10 @@ func _ready() -> void:
 	_gallery.add_theme_constant_override("v_separation", 12)
 	scroll.add_child(_gallery)
 
+	var token_config: Dictionary = ThemeFactory.load_config("res://addons/mmoui/themes/theme_config.json")
+	var options := {"colors": token_config.get("colors", {}), "radius": (token_config.get("shape", {}) as Dictionary).get("button_radius", 8)}
 	for style: String in Factory.VARIANTS:
-		var button: Button = Factory.create_button(style, style)
+		var button: Button = Factory.create_button(style, style, options)
 		button.pressed.connect(_on_pressed.bind(style))
 		_gallery.add_child(button)
 
