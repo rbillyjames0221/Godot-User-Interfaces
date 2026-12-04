@@ -15,20 +15,20 @@ const state={
 const sourcePaths={
  theme:null,
  json:null,
- script:"scripts/mmo_theme_factory.gd",
- hud:"scripts/mmo_player_hud.gd",
- bar:"scripts/mmo_action_bar.gd",
- inventory:"scripts/mmo_inventory.gd",
- slot:"scripts/mmo_item_slot.gd",
- quest:"scripts/mmo_quest_tracker.gd",
- chat:"scripts/mmo_chat.gd",
- minimap:"scripts/mmo_minimap.gd",
- demo:"scripts/mmo_demo.gd",
+ script:"addons/mmoui/scripts/mmo_theme_factory.gd",
+ hud:"addons/mmoui/scripts/mmo_player_hud.gd",
+ bar:"addons/mmoui/scripts/mmo_action_bar.gd",
+ inventory:"addons/mmoui/scripts/mmo_inventory.gd",
+ slot:"addons/mmoui/scripts/mmo_item_slot.gd",
+ quest:"addons/mmoui/scripts/mmo_quest_tracker.gd",
+ chat:"addons/mmoui/scripts/mmo_chat.gd",
+ minimap:"addons/mmoui/scripts/mmo_minimap.gd",
+ demo:"addons/mmoui/scripts/mmo_demo.gd",
  scene:"scenes/showcase.tscn",
  project:"project.godot"
 };
 const sourceLabels={theme:"Generated Theme (.tres)",json:"Theme tokens (.json)",script:"Theme factory (.gd)",hud:"Player HUD (.gd)",bar:"Action bar (.gd)",inventory:"Inventory (.gd)",slot:"Item slot (.gd)",quest:"Quest tracker (.gd)",chat:"Chat (.gd)",minimap:"Minimap (.gd)",demo:"Demo script (.gd)",scene:"Demo scene (.tscn)",project:"Godot project"};
-const exportPaths=["project.godot","scenes/showcase.tscn","scripts/mmo_theme_factory.gd","scripts/mmo_player_hud.gd","scripts/mmo_action_bar.gd","scripts/mmo_item_slot.gd","scripts/mmo_inventory.gd","scripts/mmo_quest_tracker.gd","scripts/mmo_chat.gd","scripts/mmo_minimap.gd","scripts/mmo_demo.gd"];
+const exportPaths=["project.godot","scenes/showcase.tscn","addons/mmoui/scripts/mmo_theme_factory.gd","addons/mmoui/scripts/mmo_player_hud.gd","addons/mmoui/scripts/mmo_action_bar.gd","addons/mmoui/scripts/mmo_item_slot.gd","addons/mmoui/scripts/mmo_inventory.gd","addons/mmoui/scripts/mmo_quest_tracker.gd","addons/mmoui/scripts/mmo_chat.gd","addons/mmoui/scripts/mmo_minimap.gd","addons/mmoui/scripts/mmo_demo.gd"];
 const theme=()=>THEMES.find(t=>t.id===state.themeId)||THEMES[0];
 const layout=()=>LAYOUTS.find(l=>l.id===state.layout)||LAYOUTS[0];
 const tokens=()=>{
@@ -301,7 +301,7 @@ async function downloadPackage(){
   }));
   const files={};for(let i=0;i<exportPaths.length;i++){
    const path=exportPaths[i];
-   files[path.startsWith("scripts/")?"addons/mmoui/"+path:path]=contents[i];
+   files[path]=contents[i];
   }
   files["addons/mmoui/themes/generated_theme.tres"]=makeTRES();
   files["addons/mmoui/themes/theme_config.json"]=JSON.stringify(tokens(),null,2);
