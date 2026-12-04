@@ -11,6 +11,7 @@ const Inventory = preload("res://addons/mmoui/scripts/mmo_inventory.gd")
 const QuestTracker = preload("res://addons/mmoui/scripts/mmo_quest_tracker.gd")
 const Chat = preload("res://addons/mmoui/scripts/mmo_chat.gd")
 const Minimap = preload("res://addons/mmoui/scripts/mmo_minimap.gd")
+const ButtonGallery = preload("res://addons/mmoui/scripts/mmo_button_gallery.gd")
 
 var _background: ColorRect
 var _player: Control
@@ -20,6 +21,8 @@ var _quests: Control
 var _chat: Control
 var _map: Control
 var _inventory_button: Button
+var _buttons_overlay: Control
+var _buttons_button: Button
 var _joystick: Button
 var _status: Label
 var _hint: Label
@@ -92,6 +95,18 @@ func _build() -> void:
 	_inventory.item_selected.connect(_on_item_selected)
 	_inventory.item_moved.connect(_on_item_moved)
 
+	_buttons_overlay = ButtonGallery.new()
+	_buttons_overlay.visible = false
+	_buttons_overlay.z_index = 15
+	_buttons_overlay.variant_activated.connect(_on_button_variant)
+	add_child(_buttons_overlay)
+
+	_buttons_button = Button.new()
+	_buttons_button.text = "✦  Buttons (B)"
+	_buttons_button.tooltip_text = "Show 30 native Godot Button design variants"
+	_buttons_button.pressed.connect(_toggle_buttons)
+	add_child(_buttons_button)
+
 	_inventory_button = Button.new()
 	_inventory_button.text = "▦  Inventory (I)"
 	_inventory_button.tooltip_text = "Toggle inventory · Keyboard I"
@@ -133,6 +148,10 @@ func _reflow() -> void:
 	_map.size = Vector2(110, 110) if compact else Vector2(150, 150)
 	_skills.scale = Vector2(0.71, 0.71) if compact else Vector2.ONE
 	_skills.position = Vector2(maxf(10, width - (295 if compact else 432)) * 0.5, height - (74 if compact else 88))
+	_buttons_button.position = Vector2(width - 311, height - 63)
+	_buttons_button.size = Vector2(144, 41)
+	_buttons_overlay.scale = Vector2(0.58, 0.58) if compact else Vector2.ONE
+	_buttons_overlay.position = Vector2(maxf(8, (width - (340 if compact else 565)) * 0.5), maxf(15, (height - (250 if compact else 425)) * 0.5))
 	_inventory_button.position = Vector2(width - 158, height - 63)
 	_inventory_button.size = Vector2(141, 41)
 	_inventory.position = Vector2(maxf(8, (width - 345) * 0.5), maxf(15, (height - 330) * 0.5))
@@ -146,6 +165,14 @@ func _reflow() -> void:
 
 func _toggle_inventory() -> void:
 	_inventory.visible = not _inventory.visible
+
+
+func _toggle_buttons() -> void:
+	_buttons_overlay.visible = not _buttons_overlay.visible
+
+
+func _on_button_variant(style: String) -> void:
+	_status.text = "Button design: " + style
 
 
 func _on_action(index: int) -> void:
@@ -173,4 +200,7 @@ func _unhandled_key_input(event: InputEvent) -> void:
 	if event is InputEventKey and event.pressed and not event.echo:
 		if event.keycode == KEY_I:
 			_toggle_inventory()
+			get_viewport().set_input_as_handled()
+		elif event.keycode == KEY_B:
+			_toggle_buttons()
 			get_viewport().set_input_as_handled()
