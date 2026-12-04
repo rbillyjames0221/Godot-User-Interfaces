@@ -8,11 +8,13 @@ This repository contains a zero-build static website intended for Vercel hosting
 
 - 72 named appearance recipes across 12 visual families with real palettes, geometry and technical styles.
 - 12 MMORPG HUD layout recipes covering combat, mobile, tablet, raid, controller and accessibility.
-- 90+ component ideas with **clear Starter implementation / Reference recipe distinctions**.
+- 83 component ideas with **clear Starter implementation / Reference recipe distinctions**.
 - Interactive browser HUD visualizer: buttons with cooldown demo, inventory, party, quests, minimap, chat, responsive phone/tablet previews.
 - Live token editor: accent, surface, background, text, border, radius, opacity and border width.
+- Live drag-to-arrange HUD composer, including touch input, normalized coordinates and native Godot layout export.
+- 30-style interactive native Button gallery (solid, outline, ghost, pill, pixel, medieval, neon, holographic, glass, sci-fi and more).
 - Copy native Godot GDScript / generated .tres and JSON. Download a ZIP containing a Godot starter project.
-- Search (Ctrl/Cmd + K), category filtering, favorites and local browser saved tokens.
+- Search (Ctrl/Cmd + K), category filtering, favorites, and local save/load/delete for personalized theme presets.
 
 > **Preview honesty:** The browser HUD is an HTML/CSS mock driven by the same exported design token values. It is **not yet a Godot WebGL2 export**; visual parity and native platform compatibility have not been verified in a Godot runtime here.
 
@@ -36,7 +38,7 @@ The example project is in godot/. After installing Godot 4.5+:
 
 Godot demo source includes: Player HUD, skill bar with timer cooldown, inventory and drag/drop slots, quest tracker, chat, minimap, theme generator and demo scene. They use mock data and emit signals; connect them to your authoritative gameplay backend rather than trusting client balances or character state.
 
-The site exposes the same source under godot/scripts to support direct copying and packaging. The duplicate path godot/addons/mmoui/scripts makes the repo's Godot project openable directly.
+The canonical native source tree is godot/addons/mmoui/scripts/. The website's source viewer and downloadable ZIP both use these exact files, avoiding duplicate global GDScript classes.
 
 ## Validation
 
@@ -66,5 +68,5 @@ The token ZIP is assembled locally in the browser and does not execute contribut
 1. Actual Godot WebGL2 preview built from the downloadable scene and theme resources.
 2. Native runtime validation + screenshot CI on desktop/mobile export profiles.
 3. Individually authored, legally redistributable 9-slice, illustration, pixel and shader skin packs for all 72 looks.
-4. Drag-to-position HUD composer and configurable signals/adapters.
+4. Composer enhancements: snap-to-grid, groups, undo/redo and configurable data adapter templates.
 5. Community creator accounts, cloud storage, versioned registry, review/moderation and Figma import.
