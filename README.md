@@ -38,6 +38,10 @@ Godot demo source includes: Player HUD, skill bar with timer cooldown, inventory
 
 The site exposes the same source under godot/scripts to support direct copying and packaging. The duplicate path godot/addons/mmoui/scripts makes the repo's Godot project openable directly.
 
+## Validation
+
+The production site was exercised with Chromium/Playwright: 72 theme cards, live inspector controls, cooldown action, inventory, downloadable ZIP integrity and 390-pixel mobile viewport without overflow, with no browser console errors. The native Godot project was imported and executed using the official Godot 4.7.2 stable Linux editor in headless mode without script/runtime errors (December 5, 2026). This is a smoke test, **not** Windows/macOS/Android/iOS device certification.
+
 ## Platform support
 
 These are Godot 4 Controls intended to be adapted for desktop and touch. The web preview simulates display widths. **Windows/macOS/Android/iOS have not been certified by device testing.** Mobile projects must account for notches, safe areas, thumb reach, multitouch and touch target minimums.
