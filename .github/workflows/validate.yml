@@ -1,0 +1,62 @@
+name: Validate MMO UI Studio
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  web:
+    name: Website source and catalog
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+      - name: Check JavaScript syntax
+        run: |
+          node --input-type=module --check < assets/catalog.js
+          node --input-type=module --check < assets/app.js
+      - name: Inspect public assets and required paths
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          html = Path("index.html").read_text()
+          required = ["assets/styles.css", "assets/app.js", "assets/catalog.js", "assets/favicon.svg"]
+          required += ["godot/project.godot", "godot/scenes/showcase.tscn"]
+          for p in required:
+              assert Path(p).is_file(), f"Missing required file: {p}"
+          for ref in ('/assets/styles.css','/assets/app.js','/assets/favicon.svg'):
+              assert ref in html, f"Missing website asset reference: {ref}"
+          source = Path("assets/app.js").read_text()
+          assert '"addons/mmoui/scripts/mmo_' in source
+          assert 'files[path]=contents[i]' in source
+          assert not Path("godot/scripts").exists(), "Duplicate Godot class source directory"
+          print("Static website structure valid")
+          PY
+
+  godot:
+    name: Godot 4.7.2 native import and runtime
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+      - name: Download pinned official Godot engine
+        run: |
+          curl --retry 3 --fail --location --silent --show-error \
+            "https://github.com/godotengine/godot/releases/download/4.7.2-stable/Godot_v4.7.2-stable_linux.x86_64.zip" \
+            --output /tmp/godot.zip
+          echo "cadd3204e728a35d3f13adb7fd0d7902636b79f6b95c40c265eb73b6c35329e4  /tmp/godot.zip" | sha256sum --check
+          unzip -q /tmp/godot.zip -d /tmp/
+          chmod +x /tmp/Godot_v4.7.2-stable_linux.x86_64
+      - name: Import and parse native scenes and scripts
+        run: |
+          /tmp/Godot_v4.7.2-stable_linux.x86_64 --headless --path godot --import --quit 2>&1 | tee /tmp/godot-import.log
+          ! grep -E '(SCRIPT ERROR|ERROR:|Parse Error)' /tmp/godot-import.log
+      - name: Run playable showcase in headless mode
+        run: |
+          /tmp/Godot_v4.7.2-stable_linux.x86_64 --headless --path godot --quit-after 60 2>&1 | tee /tmp/godot-run.log
+          ! grep -E '(SCRIPT ERROR|ERROR:|Parse Error)' /tmp/godot-run.log
