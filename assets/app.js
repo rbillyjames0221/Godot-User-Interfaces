@@ -10,7 +10,7 @@ const state={
  device:stored.device||"desktop",overrides:stored.overrides||{},favorites:new Set(stored.favorites||[]),
  inventory:false,inspector:"style",sourceTab:"theme",docTab:"quickstart",buttonState:"normal",
  componentQuery:"",componentCategory:"all",customPresets:stored.customPresets||[],chatCount:0,
- commandOpen:false,working:false
+ commandOpen:false,working:false,selectedPreset:0
 };
 const sourcePaths={
  theme:null,
@@ -144,7 +144,7 @@ function renderStudio(){
  '<div class="field-group"><label>HUD layout</label><select id="studioLayout">'+LAYOUTS.map(x=>'<option value="'+x.id+'" '+(x.id===state.layout?"selected":"")+'>'+esc(x.name)+'</option>').join("")+'</select></div>'+
  '<div class="field-group"><label>Visual family</label><div class="pill ghost">'+esc(t.family)+'</div></div>'+
  '<div class="field-group"><label>Quick palettes</label><div class="presets">'+["#a58bff","#4cb9ed","#53ceae","#f1ba76","#f37ba3"].map(c=>'<button class="preset-swatch '+((state.overrides.accent||t.accent).toLowerCase()===c.toLowerCase()?"active":"")+'" data-palette="'+c+'" style="--swatch:'+c+'" title="Set accent '+c+'" aria-label="Set accent '+c+'"></button>').join("")+'</div></div>'+
- '<div class="studio-sep"></div><div class="field-group"><label>Pixel density</label><div class="segmented">'+["compact","comfortable"].map(d=>'<button class="'+((state.overrides.density||"comfortable")===d?"active":"")+'" data-density="'+d+'">'+d+'</button>').join("")+'</div></div>'+
+ '<div class="studio-sep"></div><div class="field-group"><label>Saved designs ('+state.customPresets.length+')</label><select id="savedPreset" aria-label="Your saved designs">'+(state.customPresets.length?state.customPresets.map((p,i)=>'<option value="'+i+'" '+(state.selectedPreset===i?"selected":"")+'>'+esc(p.name)+'</option>').join(""):'<option disabled>No saved presets yet</option>')+'</select><div style="display:flex;gap:7px;margin-top:8px"><button class="btn btn-soft" data-action="load-preset" style="flex:1;padding:8px" '+(!state.customPresets.length?"disabled":"")+'>Load</button><button class="btn btn-outline" data-action="delete-preset" style="flex:1;padding:8px" '+(!state.customPresets.length?"disabled":"")+'>Delete</button></div></div><div class="studio-sep"></div><div class="field-group"><label>Pixel density</label><div class="segmented">'+["compact","comfortable"].map(d=>'<button class="'+((state.overrides.density||"comfortable")===d?"active":"")+'" data-density="'+d+'">'+d+'</button>').join("")+'</div></div>'+
  '<div class="inspector-mini"><strong>'+esc(t.name)+'</strong><p>'+esc(t.description)+' <br>Render cost: '+esc(t.renderCost)+'.</p><span class="pill green">'+icon("check")+' Original recipe</span></div>'+
  '<button class="btn btn-outline" data-action="reset" style="width:100%">'+icon("refresh")+' Reset changes</button></section>'+
  '<section class="studio-stage"><div class="stage-top"><div class="segmented">'+[['desktop','monitor','Desktop'],['tablet','tablet','Tablet'],['mobile','mobile','Mobile']].map(a=>'<button data-device="'+a[0]+'" class="'+(state.device===a[0]?"active":"")+'">'+icon(a[1])+' '+a[2]+'</button>').join("")+'</div><span class="stage-status"><i></i> Interactive browser preview</span></div>'+
@@ -213,7 +213,8 @@ function handleChange(event){
  if(x.id==="familySelect"){state.family=x.value;render();return}
  if(x.id==="componentCategory"){state.componentCategory=x.value;render();return}
  if(x.id==="studioTheme"){chooseTheme(x.value);return}
- if(x.id==="studioLayout"){changeLayout(x.value)}
+ if(x.id==="studioLayout"){changeLayout(x.value);return}
+ if(x.id==="savedPreset"){state.selectedPreset=Number(x.value)}
 }
 async function copyText(text){
  try{await navigator.clipboard.writeText(text);toast("Copied to clipboard");return}
@@ -321,7 +322,17 @@ function handleAction(action){
   case "tres":downloadBlob(theme().id+".tres",makeTRES());toast("Theme resource saved");break;
   case "json":downloadBlob(theme().id+".json",JSON.stringify(tokens(),null,2),"application/json");toast("Theme tokens saved");break;
   case "reset":state.overrides={};render();toast("Theme settings reset");break;
-  case "save":state.customPresets.push({name:theme().name+" · "+new Date().toLocaleDateString(),tokens:tokens()});persist();toast("Preset saved in this browser ("+state.customPresets.length+" total)");break;
+  case "save":state.customPresets.push({name:theme().name+" · "+new Date().toLocaleDateString(),tokens:tokens()});state.selectedPreset=state.customPresets.length-1;persist();render();toast("Preset saved in this browser ("+state.customPresets.length+" total)");break;
+  case "load-preset":{
+   const p=state.customPresets[state.selectedPreset];if(!p){toast("No design saved yet");break}
+   const v=p.tokens||{},c=v.colors||{},sh=v.shape||{};
+   if(THEMES.some(t=>t.id===v.recipe_id))state.themeId=v.recipe_id;
+   if(LAYOUTS.some(l=>l.id===v.layout_id))state.layout=v.layout_id;
+   if(["desktop","tablet","mobile"].includes(v.input_profile))state.device=v.input_profile;
+   state.overrides={accent:c.accent,background:c.background,surface:c.surface,text:c.text,border:c.border,radius:sh.button_radius,opacity:Math.round((sh.panel_opacity??.88)*100),borderWidth:sh.border_width,density:v.density};
+   render();toast("Saved design loaded");break;
+  }
+  case "delete-preset":state.customPresets.splice(state.selectedPreset,1);state.selectedPreset=Math.max(0,state.selectedPreset-1);persist();render();toast("Saved design deleted");break;
   case "toggle-inventory":state.inventory=!state.inventory;render();break;
   case "copy-source":readSource().then(copyText).catch(e=>toast(e.message));break;
   case "download-source":readSource().then(code=>{const filename=state.sourceTab==="theme"?theme().id+".tres":state.sourceTab==="json"?theme().id+".json":sourcePaths[state.sourceTab].split("/").at(-1);downloadBlob(filename,code);toast("Native source downloaded")}).catch(e=>toast(e.message));break;
