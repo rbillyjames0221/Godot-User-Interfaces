@@ -7,7 +7,7 @@ const esc=(value)=>String(value??"").replace(/[&<>"']/g,s=>({"&":"&amp;","<":"&l
 const stored=(()=>{try{return JSON.parse(localStorage.getItem("mmoui-state")||"{}")}catch{return {}}})();
 const state={
  page:"home",themeId:stored.themeId||"obsidian-slate",family:"all",category:"all",query:"",layout:stored.layout||"classic",
- device:stored.device||"desktop",overrides:stored.overrides||{},favorites:new Set(stored.favorites||[]),
+ device:stored.device||"desktop",overrides:stored.overrides||{},positions:stored.positions||{},editingHud:false,favorites:new Set(stored.favorites||[]),
  inventory:false,inspector:"style",sourceTab:"theme",docTab:"quickstart",buttonState:"normal",
  componentQuery:"",componentCategory:"all",customPresets:stored.customPresets||[],chatCount:0,
  commandOpen:false,working:false,selectedPreset:0
@@ -39,9 +39,9 @@ const tokens=()=>{
  return {version:"0.1.0",id:t.id,recipe_id:t.id,layout_id:state.layout,input_profile:state.device,colors:{
   background:o.background||t.background,surface:o.surface||t.surface,accent:o.accent||t.accent,
   text:o.text||t.text,border:o.border||t.border,muted:blend(o.text||t.text,o.surface||t.surface,.46)
- },shape:{button_radius:Number(o.radius??t.radius),border_width:Number(o.borderWidth??1),panel_opacity:Number(o.opacity??88)/100},density:o.density||"comfortable",style:t.style};
+ },shape:{button_radius:Number(o.radius??t.radius),border_width:Number(o.borderWidth??1),panel_opacity:Number(o.opacity??88)/100},density:o.density||"comfortable",style:t.style,hud_positions:state.positions};
 };
-const persist=()=>{try{localStorage.setItem("mmoui-state",JSON.stringify({themeId:state.themeId,layout:state.layout,device:state.device,overrides:state.overrides,favorites:[...state.favorites],customPresets:state.customPresets}))}catch{}};
+const persist=()=>{try{localStorage.setItem("mmoui-state",JSON.stringify({themeId:state.themeId,layout:state.layout,device:state.device,overrides:state.overrides,positions:state.positions,favorites:[...state.favorites],customPresets:state.customPresets}))}catch{}};
 const rgb=(hex)=>{const h=hex.replace("#","");const v=h.length===3?h.split("").map(x=>x+x).join(""):h;return [0,2,4].map(i=>(parseInt(v.slice(i,i+2),16)/255).toFixed(4))};
 const godotColor=(hex)=>"Color("+rgb(hex).join(", ")+", 1)";
 const vars=(t=theme(),o={})=>{
@@ -147,10 +147,10 @@ function renderStudio(){
  '<div class="studio-sep"></div><div class="field-group"><label>Saved designs ('+state.customPresets.length+')</label><select id="savedPreset" aria-label="Your saved designs">'+(state.customPresets.length?state.customPresets.map((p,i)=>'<option value="'+i+'" '+(state.selectedPreset===i?"selected":"")+'>'+esc(p.name)+'</option>').join(""):'<option disabled>No saved presets yet</option>')+'</select><div style="display:flex;gap:7px;margin-top:8px"><button class="btn btn-soft" data-action="load-preset" style="flex:1;padding:8px" '+(!state.customPresets.length?"disabled":"")+'>Load</button><button class="btn btn-outline" data-action="delete-preset" style="flex:1;padding:8px" '+(!state.customPresets.length?"disabled":"")+'>Delete</button></div></div><div class="studio-sep"></div><div class="field-group"><label>Pixel density</label><div class="segmented">'+["compact","comfortable"].map(d=>'<button class="'+((state.overrides.density||"comfortable")===d?"active":"")+'" data-density="'+d+'">'+d+'</button>').join("")+'</div></div>'+
  '<div class="inspector-mini"><strong>'+esc(t.name)+'</strong><p>'+esc(t.description)+' <br>Render cost: '+esc(t.renderCost)+'.</p><span class="pill green">'+icon("check")+' Original recipe</span></div>'+
  '<button class="btn btn-outline" data-action="reset" style="width:100%">'+icon("refresh")+' Reset changes</button></section>'+
- '<section class="studio-stage"><div class="stage-top"><div class="segmented">'+[['desktop','monitor','Desktop'],['tablet','tablet','Tablet'],['mobile','mobile','Mobile']].map(a=>'<button data-device="'+a[0]+'" class="'+(state.device===a[0]?"active":"")+'">'+icon(a[1])+' '+a[2]+'</button>').join("")+'</div><span class="stage-status"><i></i> Interactive browser preview</span></div>'+
+ '<section class="studio-stage"><div class="stage-top"><div class="segmented">'+[['desktop','monitor','Desktop'],['tablet','tablet','Tablet'],['mobile','mobile','Mobile']].map(a=>'<button data-device="'+a[0]+'" class="'+(state.device===a[0]?"active":"")+'">'+icon(a[1])+' '+a[2]+'</button>').join("")+'</div><button class="btn '+(state.editingHud?"btn-primary":"btn-soft")+'" data-action="arrange" style="padding:8px 10px">'+icon("layout")+' '+(state.editingHud?"Finish layout":"Arrange HUD")+'</button><span class="stage-status"><i></i> Interactive browser preview</span></div>'+
  '<div class="stage-canvas"><div class="stage-preview '+state.device+'">'+hudMarkup()+'</div></div>'+
  '<div class="stage-foot"><span>'+esc(t.name)+' / '+esc(layout().name)+' · '+(state.device==="mobile"?"Touch landscape mock":"Editable browser mock")+'</span><button class="text-link" data-action="toggle-inventory">'+icon("box")+' Inventory demo</button></div>'+
- '<div class="stage-note">'+icon("info")+' The stage visualizes the design tokens in HTML. The export contains actual .gd, .tscn and .tres files; a Godot Web build is not hosted here yet.</div></section>'+
+ '<div class="stage-note">'+icon("info")+' '+(state.editingHud?'Drag the highlighted player, quest, chat, minimap and skill elements. Positions save automatically and export to Godot.':'The stage visualizes design tokens in HTML. Native .gd, .tscn and .tres are included in the ZIP; Godot Web export is not embedded.')+'</div>'+(state.editingHud?'<button class="btn btn-outline" data-action="reset-layout" style="align-self:start;padding:7px 10px">'+icon("refresh")+' Reset positions for this layout</button>':'')+'</section>'+
  '<section class="studio-panel right"><h3>Inspector</h3><div class="inspector-tabs">'+[["style","Style"],["buttons","Buttons"],["export","Export"]].map(x=>'<button class="inspector-tab '+(state.inspector===x[0]?"active":"")+'" data-inspector="'+x[0]+'">'+x[1]+'</button>').join("")+'</div>'+studioInspector()+'</section></div>';
 }
 const docPages={
@@ -183,6 +183,7 @@ function render(){
  const view={home:renderHome,themes:renderThemes,components:renderComponents,layouts:renderLayouts,studio:renderStudio,docs:renderDocs,code:renderSource};
  $("#content").innerHTML=(view[state.page]||renderHome)();
  if(state.page==="code")loadSource();
+ if(state.page==="studio")decorateHud();
  persist();
 }
 function navigate(page,opts={}){
@@ -330,10 +331,13 @@ function handleAction(action){
    if(LAYOUTS.some(l=>l.id===v.layout_id))state.layout=v.layout_id;
    if(["desktop","tablet","mobile"].includes(v.input_profile))state.device=v.input_profile;
    state.overrides={accent:c.accent,background:c.background,surface:c.surface,text:c.text,border:c.border,radius:sh.button_radius,opacity:Math.round((sh.panel_opacity??.88)*100),borderWidth:sh.border_width,density:v.density};
+   state.positions=v.hud_positions||state.positions;
    render();toast("Saved design loaded");break;
   }
   case "delete-preset":state.customPresets.splice(state.selectedPreset,1);state.selectedPreset=Math.max(0,state.selectedPreset-1);persist();render();toast("Saved design deleted");break;
   case "toggle-inventory":state.inventory=!state.inventory;render();break;
+  case "arrange":state.editingHud=!state.editingHud;state.inventory=false;render();break;
+  case "reset-layout":delete state.positions[state.layout+"@"+state.device];render();toast("HUD positions restored");break;
   case "copy-source":readSource().then(copyText).catch(e=>toast(e.message));break;
   case "download-source":readSource().then(code=>{const filename=state.sourceTab==="theme"?theme().id+".tres":state.sourceTab==="json"?theme().id+".json":sourcePaths[state.sourceTab].split("/").at(-1);downloadBlob(filename,code);toast("Native source downloaded")}).catch(e=>toast(e.message));break;
   case "copy-snippet":copyText('var player_hud = MMOPlayerHUD.new()\nadd_child(player_hud)\nplayer_hud.set_stats("Aether Knight", 65, 86, 72, 93)');break;
@@ -352,6 +356,7 @@ function openCommand(){
 }
 function closeCommand(){state.commandOpen=false;$("#commandBackdrop").hidden=true}
 function interactHUD(button){
+ if(state.editingHud&&button.closest(".stage-preview"))return true;
  if(button.matches("[data-skill]")){if(button.classList.contains("in-cooldown"))return;button.classList.add("in-cooldown");const hud=button.closest(".game-hud");let text=document.createElement("div");text.className="hud-combat-toast";text.textContent=["CRITICAL!","2,485","SKILL READY","COMBO ×3"][Math.floor(Math.random()*4)];hud.appendChild(text);setTimeout(()=>{button.classList.remove("in-cooldown");text.remove()},2600);return true}
  if(button.matches("[data-inventory]")){state.inventory=true;render();return true}
  if(button.matches("[data-close-inventory]")){state.inventory=false;render();return true}
@@ -360,6 +365,58 @@ function interactHUD(button){
  if(button.matches("[data-hud-menu]")){toast("Settings menu · Godot control example");return true}
  return false;
 }
+
+/** User-arranged HUD elements. Coordinates are normalized [0,1] and exported
+ *  alongside the Theme in theme_config.json for native Godot loading. */
+const HUD_TARGETS={player:".hud-player",quests:".hud-sideleft",minimap:".hud-map",buffs:".hud-buffs",skills:".hud-skills",chat:".hud-chat",menu:".hud-menu",target:".hud-target"};
+let dragging=null;
+function decorateHud(){
+ const scene=$(".stage-preview .hud-scene");if(!scene)return;
+ scene.classList.toggle("editing",state.editingHud);
+ const set=state.positions[state.layout+"@"+state.device]||{};
+ for(const [id,selector] of Object.entries(HUD_TARGETS)){
+  const el=scene.querySelector(selector);if(!el)continue;
+  el.dataset.hudElement=id;
+  el.dataset.hudLabel=id==="quests"?"Quest & party":id[0].toUpperCase()+id.slice(1);
+  const p=set[id];if(!p)continue;
+  el.style.position="absolute";el.style.left=(Number(p.x)*100)+"%";el.style.top=(Number(p.y)*100)+"%";
+  el.style.right="auto";el.style.bottom="auto";el.style.transform="none";
+ }
+}
+document.addEventListener("pointerdown",event=>{
+ if(!state.editingHud||state.page!=="studio")return;
+ const el=event.target.closest("[data-hud-element]");
+ if(!el||!el.closest(".stage-preview")||getComputedStyle(el).display==="none")return;
+ const scene=el.closest(".hud-scene");
+ const r=el.getBoundingClientRect(),parent=scene.getBoundingClientRect();
+ event.preventDefault();event.stopPropagation();
+ const x=r.left-parent.left,y=r.top-parent.top;
+ el.style.position="absolute";el.style.left=x+"px";el.style.top=y+"px";
+ el.style.right="auto";el.style.bottom="auto";el.style.transform="none";
+ dragging={el,scene,id:el.dataset.hudElement,startX:event.clientX,startY:event.clientY,left:x,top:y};
+ document.body.classList.add("hud-dragging");
+});
+document.addEventListener("pointermove",event=>{
+ if(!dragging)return;
+ event.preventDefault();
+ const {el,scene,left,top,startX,startY}=dragging;
+ const x=Math.max(0,Math.min(scene.clientWidth-el.offsetWidth,left+event.clientX-startX));
+ const y=Math.max(0,Math.min(scene.clientHeight-el.offsetHeight,top+event.clientY-startY));
+ el.style.left=x+"px";el.style.top=y+"px";
+});
+function stopHudDrag(){
+ if(!dragging)return;
+ const {el,scene,id}=dragging,rect=el.getBoundingClientRect(),r=scene.getBoundingClientRect();
+ const x=Math.max(0,Math.min(1,(rect.left-r.left)/r.width)),y=Math.max(0,Math.min(1,(rect.top-r.top)/r.height));
+ const key=state.layout+"@"+state.device;
+ if(!state.positions[key])state.positions[key]={};
+ state.positions[key][id]={x:Number(x.toFixed(4)),y:Number(y.toFixed(4))};
+ dragging=null;document.body.classList.remove("hud-dragging");
+ persist();
+}
+document.addEventListener("pointerup",stopHudDrag);
+document.addEventListener("pointercancel",stopHudDrag);
+
 document.addEventListener("click",async ev=>{
  const target=ev.target,button=target.closest("button");
  if(target.id==="backdrop"){closeSidebar();return}
